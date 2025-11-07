@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+import sys
+
+for line in sys.stdin:
+    words = line.strip().split()
+    for word in words:
+        print(f"{word}\t1")
+Mapper.py
+#!/usr/bin/env python3
+import sys
+
+current_word = None
+current_count = 0
+
+for line in sys.stdin:
+    word, count = line.strip().split("\t")
+    count = int(count)
+
+    if current_word == word:
+        current_count += count
+    else:
+        if current_word:
+            print(f"{current_word}\t{current_count}")
+        current_word = word
+        current_count = count
+
+if current_word == word:
+    print(f"{current_word}\t{current_count}")
+Reducer.py
+Cmd:chmod +x mapper.py reducer.py
+hdfs dfs -mkdir /wordcount_input
+hdfs dfs -put input.txt /wordcount_input/
+hadoop jar $HADOOP_HOME/share/hadoop/tools/lib/hadoop-streaming*.jar \
+    -input /wordcount_input \
+    -output /wordcount_output \
+    -mapper mapper.py \
+    -reducer reducer.py \
+    -file mapper.py \
+    -file reducer.py
+hdfs dfs -cat /wordcount_output/part-00000
